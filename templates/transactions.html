@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_ui.html" import edit_link, delete_form %}
+{% block title %}{{ page.title }} - Smart Expense Tracker{% endblock %}
+{% block content %}
+{% set here = request.full_path.rstrip('?') %}
+{% set noun = 'income' if kind == 'income' else 'expense' %}
+<section class="card">
+  <h1>{{ page.title }}</h1>
+  <p class="muted">Every {{ noun }} you have recorded, newest first, with its date, category, description and amount.</p>
+  <form method="get" class="inline">
+    <label>Month
+      <select name="month">
+        <option value="all"{% if not month %} selected{% endif %}>All months</option>
+        {% for m in months %}<option value="{{ m }}"{% if m == month %} selected{% endif %}>{{ m }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">Filter</button>
+  </form>
+</section>
+
+<section class="grid">
+  <div class="stat {{ 'pos' if kind == 'income' else 'neg' }}">
+    <span>Total {{ noun }}{% if month %} in {{ month }}{% endif %}</span><strong>{{ data.total|inr }}</strong>
+  </div>
+  <div class="stat"><span>Records</span><strong>{{ data.count }}</strong></div>
+  <div class="stat"><span>Categories</span><strong>{{ data.by_category|length }}</strong></div>
+</section>
+
+{% if data.by_category %}
+<section class="card">
+  <h2>By category</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Category</th><th class="num">Total</th></tr></thead>
+    <tbody>
+    {% for c, a in data.by_category %}<tr><td>{{ c }}</td><td class="num">{{ a|inr }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>All records</h2>
+  {% if data.records %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Date</th><th>Category</th><th>Description</th><th class="num">Amount</th><th class="num">Actions</th></tr></thead>
+    <tbody>
+    {% for t in data.records %}
+    <tr>
+      <td>{{ t.date }}</td>
+      <td>{{ t.category }}</td>
+      <td>{% if t.description %}{{ t.description }}{% else %}<span class="muted">No description</span>{% endif %}</td>
+      <td class="num {{ 'pos' if kind == 'income' else 'neg' }}">{{ t.amount|inr }}</td>
+      <td class="num">{% if t.id %}<div class="actions">
+        {{ edit_link(url_for('edit_tx', tid=t.id, next=here), 'Edit ' ~ noun ~ ' record: ' ~ t.category ~ ' on ' ~ t.date) }}
+        {{ delete_form(url_for('delete_tx', tid=t.id), 'Delete ' ~ noun ~ ' record: ' ~ t.category ~ ' on ' ~ t.date,
+                       'Delete this ' ~ noun ~ ' record (' ~ t.category ~ ', ' ~ (t.amount|inr) ~ ')?', {'next': here}) }}
+      </div>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">No {{ noun }} records{% if month %} for {{ month }}{% endif %} yet. <a href="{{ url_for('index') }}">Add a transaction from the dashboard.</a></p>
+  {% endif %}
+</section>
+{% endblock %}

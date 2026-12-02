@@ -1,0 +1,78 @@
+{% from "_ui.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Smart Expense Tracker{% endblock %}</title>
+  <script>
+    /* Apply the saved (or system) theme before first paint to avoid a flash. */
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t) { t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% set ep = request.endpoint %}
+  <header class="topbar">
+    <nav class="nav" aria-label="Main">
+      <a class="brand" href="{{ url_for('index') }}">Smart Expense Tracker</a>
+      <div class="nav-right">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="{{ url_for('income_page') }}"{% if ep == 'income_page' %} aria-current="page"{% endif %}>Income</a></li>
+          <li><a href="{{ url_for('expense_page') }}"{% if ep == 'expense_page' %} aria-current="page"{% endif %}>Expenses</a></li>
+        </ul>
+        <button type="button" id="theme-toggle" class="nav-btn theme-toggle" aria-pressed="false" aria-label="Switch to dark mode" title="Toggle dark mode">
+          <span class="sun">{{ icon('sun') }}</span><span class="moon">{{ icon('moon') }}</span>
+        </button>
+        <button type="button" id="nav-toggle" class="nav-btn nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Menu" title="Menu">{{ icon('menu') }}</button>
+      </div>
+    </nav>
+  </header>
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}" role="alert">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var themeBtn = document.getElementById('theme-toggle');
+      function syncTheme() {
+        var dark = root.getAttribute('data-theme') === 'dark';
+        themeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+        themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      }
+      themeBtn.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        syncTheme();
+      });
+      syncTheme();
+
+      var navBtn = document.getElementById('nav-toggle');
+      var navLinks = document.getElementById('nav-links');
+      navBtn.addEventListener('click', function () {
+        var open = navLinks.classList.toggle('open');
+        navBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && navLinks.classList.contains('open')) {
+          navLinks.classList.remove('open');
+          navBtn.setAttribute('aria-expanded', 'false');
+          navBtn.focus();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
