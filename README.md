@@ -61,3 +61,17 @@ python -m pytest tests/test_budget.py -v
 ```
 
 **Test Result:** All 28 tests passed.
+## Module 3: Reports and Integration
+
+Builds monthly reports from Module 1 (transactions) and Module 2 (budgets), and provides the command-line and web interfaces.
+
+- `build_monthly_report` gives income, expenses, net balance, savings rate, spending by category and budget status (on track, near limit, over budget)
+- `monthly_trend` shows income, expenses and net for every month
+- `report_to_csv` and `export_report_csv` export a report
+- `load_budgets`, `save_budgets`, `update_budget`, `edit_budget` and `delete_budget` store budgets in `data/budgets.json`
+- `update_transaction` and `delete_transaction` edit and remove saved transactions
+- `format_inr` formats amounts as rupees with Indian digit grouping
+- `app.py` is the Flask web app (nav bar, dark mode, income and expense pages, edit/delete) and `main.py` is the command-line app
+
+Run: `python app.py` or `python main.py`
+Tests: `python -m pytest tests/test_reports.py tests/test_app.py -v`
